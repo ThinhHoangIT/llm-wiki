@@ -1,0 +1,356 @@
+--- KNOWLEDGE BASES ---
+KB: Thinh's Wiki (User: 2de5c22b-c9bf-4583-9adf-f5243f491253)
+
+--- RECENT DOCUMENTS ---
+Doc: LLM Knowledge Base.md (KB: 21836bc1-170c-45c1-aa09-26ff71ce70f5, User: 2de5c22b-c9bf-4583-9adf-f5243f491253)
+  -> Extracted 8 chunks
+    [0] ---
+title: "LLM Knowledge Base"
+source: "https://acydoan.substack.com/p/llm-knowledge-base?r=49zqia&utm_medium=ios&utm_id=97758_v0_s00_e0_tv4&fbclid=IwY2xjawRElBVleHRuA2FlbQIxMABicmlkETFZOHhhVkVVdzlCZFl6c3ZRc3J0YwZhcHBfaWQQMjIyMDM5MTc4ODIwMDg5MgABHgBQdrD80oHipUdoN2hNTFZLNj7NeEjVyKP2KJ69icrXIVlbKgu_asIhlLH2_aem_m8VZVfBYv9ixOldSUWtaFA&triedRedirect=true"
+author:
+  - "[[Acy Doan]]"
+published: 2025-02-22
+created: 2026-04-09
+description: "Xây Dựng Second Brain Với AI & Obsidian: Khi LLM Tự Động Viết Wiki Cho Bạn"
+tags:
+  - "clippings"
+---
+### Xây Dựng Second Brain Với AI & Obsidian: Khi LLM Tự Động Viết Wiki Cho Bạn
+
+Hầu hết các hệ thống Personal Knowledge Management (PKM) đều chết theo cùng một cách: Bạn lưu ngày càng nhiều — nhưng hiểu ngày càng ít.
+
+Càng đọc nhiều bài viết, paper, tutorial… bạn càng mất thời gian để tóm tắt, tagging, và kết nối chúng.
+
+Cuối cùng, hệ thống trở thành một “data graveyard” — không phải Second Brain. Nhưng điều gì xảy ra nếu bạn không cần viết note nữa?
+
+Gần đây, Andrej Karpathy đã tweet về một workflow mang tính cách mạng, đạt hơn 45M views chỉ sau 2-3 ngày.
+
+Đây không còn là note-taking nữa. Đây là một hệ thống Knowledge Compilation — nơi dữ liệu thô được “biên dịch” thành tri thức có cấu trúc.
+
+AI Agent tự động đọc, tóm tắt, tạo liên kết và xây dựng toàn bộ hệ thống Wiki. **LLM writes the wiki, you curate.** (LLM viết, bạn quản trị).
+
+Tuy nhiên, từ một idea trên X đến một hệ thống thực chiến là một khoảng cách rất xa. Mình khá thích workflow này và từ đó mình quyết định tự tay architecture và code một hệ thống Open-Source dựa đúng trên triết lý đó, sử dụng Claude Code (hoặc Cursor/Windsurf) đóng vai trò làm Backend Engine, và Obsidian làm UI/Frontend.
+
+Dự án hiện đã public trên GitHub: [LLM Knowledge Base](https://github.com/hoadoan1997/llm-knowledge-base).
+
+Dưới đây là chi tiết những gì mình làm.
+
+---
+
+## 1. Bức Tranh Toàn Cảnh (System Overview)
+
+Để bạn dễ hình dung, đây là toàn cảnh workflow của hệ thống. Nó hoạt động như một vòng lặp khép kín gồm 4 bước như hình bên dưới.
+
+Bạn có thể hiểu toàn bộ hệ thống như một pipeline:
+
+    [1] Dự án hiện đã public trên GitHub: [LLM Knowledge Base](https://github.com/hoadoan1997/llm-knowledge-base).
+
+Dưới đây là chi tiết những gì mình làm.
+
+---
+
+## 1. Bức Tranh Toàn Cảnh (System Overview)
+
+Để bạn dễ hình dung, đây là toàn cảnh workflow của hệ thống. Nó hoạt động như một vòng lặp khép kín gồm 4 bước như hình bên dưới.
+
+Bạn có thể hiểu toàn bộ hệ thống như một pipeline:
+
+> Raw Data → LLM Compile → Knowledge Graph → Query → Feedback Loop
+
+![](https://substackcdn.com/image/fetch/$s_!6Pdp!,w_1456,c_limit,f_webp,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Faec29215-3a66-44f1-a14a-ef069b12bf16_1328x1490.png)Các bước chi tiết như sau:
+
+1. **Ingest (Nạp Dữ Liệu):** Nhận mọi loại dữ liệu thô (bài báo web, PDF học thuật, hay thậm chí cả một repo GitHub) vào thư mục `raw/`.
+2. **Compile (Biên Dịch):** LLM đọc dữ liệu thô, chiết xuất các khái niệm (concepts), viết bài tóm tắt và tự động gán các liên kết `[[wikilink]]` để hình thành Đồ thị Tri thức (Knowledge Graph).
+3. **Query & Output (Hỏi Đáp & Trích Xuất):** Bạn đặt câu hỏi phức tạp. AI quét mớ bòng bong Wiki và xuất ra các Báo cáo, Slide thuyết trình (Marp format), hoặc Vẽ biểu đồ.
+4. **File-back (Lai Tạo):** Đây là vòng lặp hồi tiếp. Các Insight sinh ra từ bước 3 bị ép phải ghi ngược trở lại vào hệ thống (bước 2) để kiến thức tự sinh sôi.
+
+## 2. Hướng Dẫn Kích Hoạt Nhanh (User Guide)
+
+Hệ thống được thiết kế theo dạng Plug-and-play. Nếu bạn muốn tự tay thử nghiệm ngay workflow này, dưới đây là luồng trải nghiệm 2 phút:
+
+**Bước 1: Clone repos này về máy** Bật Terminal và clone dự án về máy:
+
+```markup
+git clone https://github.com/hoadoan1997/llm-knowledge-base.git
+cd llm-knowledge-base
+```
+
+**Bước 2: Load raw data**
+
+Lưu các bài báo yêu thích (dạng `.md`), đưa file PDF, hoặc dẫn link GitHub repo vào các thư mục tương ứng trong folder `raw/`.
+
+*Hãy cài Extension Obsidian Web Clipper trên Chrome/Firefox để lưu bài viết trên web với đúng định dạng chuẩn nhất.*
+
+    [2] **Bước 1: Clone repos này về máy** Bật Terminal và clone dự án về máy:
+
+```markup
+git clone https://github.com/hoadoan1997/llm-knowledge-base.git
+cd llm-knowledge-base
+```
+
+**Bước 2: Load raw data**
+
+Lưu các bài báo yêu thích (dạng `.md`), đưa file PDF, hoặc dẫn link GitHub repo vào các thư mục tương ứng trong folder `raw/`.
+
+*Hãy cài Extension Obsidian Web Clipper trên Chrome/Firefox để lưu bài viết trên web với đúng định dạng chuẩn nhất.*
+
+![](https://substackcdn.com/image/fetch/$s_!QLDx!,w_1456,c_limit,f_webp,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F978bf657-6925-46b5-8217-ff04f90a298f_2628x1646.png)Sau khi Add về Obsidian thì sẽ hiển thị như thế này.
+
+![](https://substackcdn.com/image/fetch/$s_!Wj7Y!,w_1456,c_limit,f_webp,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3872d60c-eeca-450c-a955-91df5b6e6fc9_2010x1526.png)**Bước 3: Sử dụng Agent để Scan các file**
+
+Mở thư mục dự án bằng **Claude Code** (Dùng Claude Code Chat hoặc Terminal đều được), **Cursor**, hoặc **Windsurf**.
+
+Hệ thống Agent sẽ tự động add `CLAUDE.md` và `AGENTS.md` vào bộ nhớ. Bạn khởi chạy bằng 1 trong các lệnh chat sau:
+
+Lệnh quan trọng nhất của repo này sẽ là: `scan /raw,`khi gõ lệnh này thì hệ thống sẽ thực hiện các bước sau:
+
+**1. Scan** — Chạy `scan.sh --new` để phát hiện file chưa compile.
+
+**2. Kiểm tra độ dài** — Chạy `scan.sh --info` để xác định strategy.
+
+**3. Fetch images** — Phát hiện các external URL trong file, chạy `fetch-images.sh` để tải ảnh về `raw/images/` và rewrite URL thành local path.
+
+**4. Đọc file** — Đọc toàn bộ nội dung bài viết của bạn
+
+![](https://substackcdn.com/image/fetch/$s_!_old!,w_1456,c_limit,f_webp,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F8dfb62b7-30aa-433b-8c14-5af71126f3ec_848x1232.png)**5. Tạo summary** — Viết `wiki/summaries/articles.md` tóm tắt các paradigm shift chính của bài.
+
+**6. Tạo concept file** — Trích xuất các khái niệm cốt lõi (tối đa 3–5 theo quy tắc)
+
+    [3] **4. Đọc file** — Đọc toàn bộ nội dung bài viết của bạn
+
+![](https://substackcdn.com/image/fetch/$s_!_old!,w_1456,c_limit,f_webp,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F8dfb62b7-30aa-433b-8c14-5af71126f3ec_848x1232.png)**5. Tạo summary** — Viết `wiki/summaries/articles.md` tóm tắt các paradigm shift chính của bài.
+
+**6. Tạo concept file** — Trích xuất các khái niệm cốt lõi (tối đa 3–5 theo quy tắc)
+
+**7. Finalize** — Chạy `finalize-compile.sh` với key insight để tự động
+
+![](https://substackcdn.com/image/fetch/$s_!cLWs!,w_1456,c_limit,f_webp,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F1870b478-3302-4ab6-be84-790bc55c87e1_798x810.png)Ngoài ra, hệ thống còn cho phép một lệnh như:
+
+- Hỏi & đáp sinh báo cáo: `query: <câu hỏi ở mảng nào đó>`
+- Quét health system: `lint`
+
+**Bước 4: Trình diễn đồ thị thông tin**
+
+Mở hệ thống **Obsidian**. Chọn `Open folder as vault` - trỏ vào chính thư mục vừa clone. Bạn có thể dành hàng giờ ngắm nhìn những điểm chạm dữ liệu do con AI tự viết & tự liên kết sinh ra qua màn hình Graph View.
+
+Hiện tại repos gốc thì mình đang để hướng dẫn output sẽ là Tiếng Anh do mình public trên Github, nhưng bạn có thể tự edit lại file Claude.md và Agents.md yêu cầu output bằng tiếng Việt và mức độ giải thích chi tiết mà bạn mong muốn, ví dụ bạn non-tech hoặc còn là sinh viên thì có thể yêu cầu output theo yêu cầu của bạn.
+
+![](https://substackcdn.com/image/fetch/$s_!9TPI!,w_1456,c_limit,f_webp,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F3264fdee-ddb2-4928-b24a-6228cc4fceaf_2408x1650.png)Khi hệ thống phát triển ngày càng nhiều, bạn sẽ xây dựng được một Graph View như này:
+
+![](https://substackcdn.com/image/fetch/$s_!GNRS!,w_1456,c_limit,f_webp,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F1570da56-40ee-4dda-aeac-35d4be1a9878_2404x1642.png)## 3. Hành Trình Architecture: 5 Insights Lõi
+
+    [4] ![](https://substackcdn.com/image/fetch/$s_!GNRS!,w_1456,c_limit,f_webp,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F1570da56-40ee-4dda-aeac-35d4be1a9878_2404x1642.png)## 3. Hành Trình Architecture: 5 Insights Lõi
+
+Quá trình xây dựng repo này không chỉ đơn thuần là viết vài cái prompt. Nó buộc mình phải giải quyết những bài toán cốt lõi nhất của việc thiết kế AI Agent.
+
+### Insight 1: Đừng Xây Dựng Smart AI, Hãy Xây Dựng Lazy AI
+
+Khi mới bắt đầu, mình cho AI một cái prompt khổng lồ: *“Hãy đọc file này, tóm tắt nó, xuất ra các concept, sau đó cập nhật file index, sinh ID, rồi update log file...”*
+
+**Kết quả:** Thảm họa. AI bị quá tải nhận thức (cognitive overload). Nó thỉnh thoảng quên bước này, định dạng sai bước kia, hoặc làm hỏng file index của tôi.
+
+**Giải pháp của mình - “The Lazy AI Checklist”:** Mình nhận ra nguyên tắc vàng trong thiết kế Agent:
+
+- **LLM quản lý ngữ nghĩa (semantic)**
+- **Code quản lý trạng thái (deterministic).**
+
+Mình thu hẹp task của AI xuống chỉ còn 3 bước:
+
+1. Chọn chiến lược đọc.
+2. Đọc file và xuất ra report/concepts với insight thông minh nhất.
+3. Gọi đúng 1 hàm duy nhất: `./tools/finalize-compile.sh`.
+
+Bên trong hàm Bash script đó, hardcode của mình sẽ lo toàn bộ mớ công việc chân tay (đánh dấu file đã đọc, tự động rebuild Index, gắn tag tĩnh). Nhờ việc loại bỏ bớt sự tự do của AI trong các tác vụ lặp lại, nó có 100% tài nguyên để suy luận sâu.
+
+> LLM không giỏi làm việc lặp lại — nó giỏi suy luận. Đừng dùng LLM như một script runner. Hãy dùng nó như một “thinking engine”.
+
+### Insight 2: Adaptive Reading Engine
+
+Bạn không thể dùng chung một phương pháp để tóm tắt một bài blog dài 3 trang và một bài báo cáo khoa học dài 100 trang của Meta. Nếu dồn tất cả vào context window, AI sẽ bị lost in the middle.
+
+Để giải quyết, mình xây dựng bộ `scan.sh` có khả năng đo lường dung lượng tài liệu gốc, sau đó chủ động routing AI vào 4 chiến lược biên dịch:
+
+    [5] > LLM không giỏi làm việc lặp lại — nó giỏi suy luận. Đừng dùng LLM như một script runner. Hãy dùng nó như một “thinking engine”.
+
+### Insight 2: Adaptive Reading Engine
+
+Bạn không thể dùng chung một phương pháp để tóm tắt một bài blog dài 3 trang và một bài báo cáo khoa học dài 100 trang của Meta. Nếu dồn tất cả vào context window, AI sẽ bị lost in the middle.
+
+Để giải quyết, mình xây dựng bộ `scan.sh` có khả năng đo lường dung lượng tài liệu gốc, sau đó chủ động routing AI vào 4 chiến lược biên dịch:
+
+- **Stuffing (&lt;4,000 từ):** Đọc thẳng 1 lần và tóm tắt.
+- **Refine (4k-10k từ):** Cuốn chiếu từng đoạn. Đọc phần Intro tạo khung, sau đó đọc các phần sau để bổ sung nội dung vào.
+- **Map-Reduce (10k-25k từ):** Ép AI đọc **Abstract + Conclusion trước** để lấy xương sống. Sau đó chia nhỏ paper ra (Map), tóm tắt từng phần, rồi tổng hợp lại (Reduce).
+- **Hierarchical Split (&gt;25k từ):** Tách nhỏ thành từng Part riêng biệt, tóm tắt từng Part rồi mới sinh ra file Tổng hợp chung (Synthesis).
+
+> Đây chính là cách bạn “scale context window mà không cần tăng context window”.
+
+### Insight 3: Concept Explosion
+
+Sức mạnh của Obsidian nằm ở các “Khái niệm đa dụng” (atomic concepts). Nhưng nếu bạn để LLM tự quyết định, nó sẽ tạo ra nhiều dữ liệu vô nghĩa. Ví dụ: nếu bạn để LLM tự do, nó sẽ tạo concept kiểu:
+
+- AI
+- System
+- Data
+
+→ Thực tế không phải không có nghĩa mà lượng concepts sẽ cực kỳ nhiều nếu bạn xử lý vài trăm bài.
+
+Để khống chế, mình đưa một Rule vào `AGENTS.md`: **Giới hạn cứng tối đa 3-5 Core Concepts trên mỗi tài liệu.** Nếu một khái niệm chỉ là yếu tố phụ, AI buộc phải giải thích nó inline (ngay trong bài) chứ không được sinh ra file mới.
+
+    [6] - AI
+- System
+- Data
+
+→ Thực tế không phải không có nghĩa mà lượng concepts sẽ cực kỳ nhiều nếu bạn xử lý vài trăm bài.
+
+Để khống chế, mình đưa một Rule vào `AGENTS.md`: **Giới hạn cứng tối đa 3-5 Core Concepts trên mỗi tài liệu.** Nếu một khái niệm chỉ là yếu tố phụ, AI buộc phải giải thích nó inline (ngay trong bài) chứ không được sinh ra file mới.
+
+Hệ thống của mình hoạt động kiểu **organic.** Tool `lint.sh` chạy ngầm sẽ liên tục đo lường: *Khi nào một cụm từ xuất hiện trong hơn 10 bài viết, nó báo động yêu cầu AI xây dựng một “Domain Map of Content” (MOC) cho lĩnh vực đó.* Kiến thức sẽ tự động phân rẽ ra thành từng nhánh lớn theo cách bạn hấp thụ thông tin. Tức là thực tế bạn không cần tự setup domain từ đầu, mà dựa trên những gì nạp vào wiki bạn, hệ thống sẽ detect và tạo domain khi đủ concepts.
+
+### Insight 4: Self-Healing Wiki
+
+Đây có lẽ là tính năng làm mình tự hào nhất. Trong quá trình dọc tài liệu, AI thường xuyên tạo ra các liên kết đến những khái niệm chưa từng tồn tại trên bộ nhớ máy tính của bạn (gọi là Broken Links).
+
+Quá trình **Web Imputation** diễn ra như sau:
+
+1. Bạn đưa lệnh `lint`, hệ thống tìm ra các từ khoá mồ côi.
+2. AI tự động kích hoạt Web Search, lên mạng tìm hiểu sâu về khái niệm đó.
+3. Nó tổng hợp, tự viết ra một file Concept hoàn chỉnh (có trích nguồn đàng hoàng), tự bỏ đắp vào Wiki gốc.
+
+Hệ thống tự biết nó đang thiếu kiến thức gì và chủ động đi học để đắp vào lỗ hổng đó.
+
+> Đây là lúc hệ thống chuyển từ knowledge storage → thành một knowledge organism.
+>
+> Nó không chỉ lưu trữ kiến thức — nó tự biết mình thiếu gì và đi học.
+
+### Insight 5: File-Back Loop
+
+Sự khác biệt giữa một thùng chứa PDF và một Bộ Não nằm ở khả năng lai tạo ý tưởng. Giả sử bạn bắt AI so sánh kiến trúc *Transformer* và *MoE*. Nó làm ra một bản báo cáo rất xuất sắc. Nếu quy trình dừng lại ở đây, bạn sẽ quên nó vào ngày mai.
+
+    [7] Hệ thống tự biết nó đang thiếu kiến thức gì và chủ động đi học để đắp vào lỗ hổng đó.
+
+> Đây là lúc hệ thống chuyển từ knowledge storage → thành một knowledge organism.
+>
+> Nó không chỉ lưu trữ kiến thức — nó tự biết mình thiếu gì và đi học.
+
+### Insight 5: File-Back Loop
+
+Sự khác biệt giữa một thùng chứa PDF và một Bộ Não nằm ở khả năng lai tạo ý tưởng. Giả sử bạn bắt AI so sánh kiến trúc *Transformer* và *MoE*. Nó làm ra một bản báo cáo rất xuất sắc. Nếu quy trình dừng lại ở đây, bạn sẽ quên nó vào ngày mai.
+
+Bước “File-back” ép AI phải trích xuất những Insight mới mẻ nhất (vừa sinh ra trong quá trình so sánh) để viết NGƯỢC trở lại vào các file concept trong hệ thống ban đầu. Mỗi một câu hỏi khó bạn đặt ra cho AI, Wiki của bạn sẽ tự động dày dặn và “sáng suốt” hơn một bậc.
+
+Tức là khi bạn tổng hợp thông tin xong, bạn sẽ dùng lệnh query để tiến hành xây dựng các chủ đề chuyên biệt mà bạn mong muốn, trong quá trình đó, có thể sẽ lại tiếp tục tạo ra những kiến thức mới, vai trò của file-back loop sẽ giúp bạn tiếp tục cập nhật kiến thức mới vào hệ thống ban đầu.
+
+> Đây là cơ chế giúp hệ thống không chỉ lưu trữ tri thức
+>
+> mà còn tiến hóa theo mỗi câu hỏi bạn đặt ra.
+
+---
+
+## Lời Kết
+
+Có thể bạn không cần một hệ thống RAG phức tạp. Bạn chỉ cần một hệ thống biết: đọc, hiểu và tự viết lại tri thức cho bạn.
+
+Đây là một sự dịch chuyển thú vị: **Từ Folder Management sang Agent Orchestration.**
+
+Toàn bộ hệ thống, triết lý, script và template đã được mình Open Source với License MIT. Nếu bạn hứng thú với việc đưa AI vào quy trình phân tích và hấp thụ tri thức, bạn chỉ cần Clone nó về, bật giao diện của Claude Code lên và bỏ file vào thư mục `/raw`.
+
+🔗 **Github Repo:** [hoadoan1997/llm-knowledge-base](https://github.com/hoadoan1997/llm-knowledge-base)
+
+Hệ thống được tối ưu hóa hiển thị tuyệt đẹp trên Obsidian. Chào mừng các bạn vào fork, trải nghiệm và đóng góp Pull Request. Nếu thấy bài tiếp cận này hữu ích, hãy để lại cho dự án một Star ⭐ nhé!
+
+*(Hãy comment nếu bạn có ý tưởng nào để mở rộng thêm cho workflow PKM tương lai này!)*
+
+Doc: llm-wiki.md (KB: 21836bc1-170c-45c1-aa09-26ff71ce70f5, User: 2de5c22b-c9bf-4583-9adf-f5243f491253)
+  -> Extracted 8 chunks
+    [0] # LLM Wiki
+
+A pattern for building personal knowledge bases using LLMs.
+
+This is an idea file, it is designed to be copy pasted to your own LLM Agent (e.g. OpenAI Codex, Claude Code, OpenCode / Pi, or etc.). Its goal is to communicate the high level idea, but your agent will build out the specifics in collaboration with you.
+
+## The core idea
+
+Most people's experience with LLMs and documents looks like RAG: you upload a collection of files, the LLM retrieves relevant chunks at query time, and generates an answer. This works, but the LLM is rediscovering knowledge from scratch on every question. There's no accumulation. Ask a subtle question that requires synthesizing five documents, and the LLM has to find and piece together the relevant fragments every time. Nothing is built up. NotebookLM, ChatGPT file uploads, and most RAG systems work this way.
+
+The idea here is different. Instead of just retrieving from raw documents at query time, the LLM **incrementally builds and maintains a persistent wiki** — a structured, interlinked collection of markdown files that sits between you and the raw sources. When you add a new source, the LLM doesn't just index it for later retrieval. It reads it, extracts the key information, and integrates it into the existing wiki — updating entity pages, revising topic summaries, noting where new data contradicts old claims, strengthening or challenging the evolving synthesis. The knowledge is compiled once and then *kept current*, not re-derived on every query.
+
+This is the key difference: **the wiki is a persistent, compounding artifact.** The cross-references are already there. The contradictions have already been flagged. The synthesis already reflects everything you've read. The wiki keeps getting richer with every source you add and every question you ask.
+
+    [1] This is the key difference: **the wiki is a persistent, compounding artifact.** The cross-references are already there. The contradictions have already been flagged. The synthesis already reflects everything you've read. The wiki keeps getting richer with every source you add and every question you ask.
+
+You never (or rarely) write the wiki yourself — the LLM writes and maintains all of it. You're in charge of sourcing, exploration, and asking the right questions. The LLM does all the grunt work — the summarizing, cross-referencing, filing, and bookkeeping that makes a knowledge base actually useful over time. In practice, I have the LLM agent open on one side and Obsidian open on the other. The LLM makes edits based on our conversation, and I browse the results in real time — following links, checking the graph view, reading the updated pages. Obsidian is the IDE; the LLM is the programmer; the wiki is the codebase.
+
+This can apply to a lot of different contexts. A few examples:
+
+    [2] This can apply to a lot of different contexts. A few examples:
+
+- **Personal**: tracking your own goals, health, psychology, self-improvement — filing journal entries, articles, podcast notes, and building up a structured picture of yourself over time.
+- **Research**: going deep on a topic over weeks or months — reading papers, articles, reports, and incrementally building a comprehensive wiki with an evolving thesis.
+- **Reading a book**: filing each chapter as you go, building out pages for characters, themes, plot threads, and how they connect. By the end you have a rich companion wiki. Think of fan wikis like [Tolkien Gateway](https://tolkiengateway.net/wiki/Main_Page) — thousands of interlinked pages covering characters, places, events, languages, built by a community of volunteers over years. You could build something like that personally as you read, with the LLM doing all the cross-referencing and maintenance.
+- **Business/team**: an internal wiki maintained by LLMs, fed by Slack threads, meeting transcripts, project documents, customer calls. Possibly with humans in the loop reviewing updates. The wiki stays current because the LLM does the maintenance that no one on the team wants to do.
+- **Competitive analysis, due diligence, trip planning, course notes, hobby deep-dives** — anything where you're accumulating knowledge over time and want it organized rather than scattered.
+
+## Architecture
+
+There are three layers:
+
+**Raw sources** — your curated collection of source documents. Articles, papers, images, data files. These are immutable — the LLM reads from them but never modifies them. This is your source of truth.
+
+**The wiki** — a directory of LLM-generated markdown files. Summaries, entity pages, concept pages, comparisons, an overview, a synthesis. The LLM owns this layer entirely. It creates pages, updates them when new sources arrive, maintains cross-references, and keeps everything consistent. You read it; the LLM writes it.
+
+    [3] **The wiki** — a directory of LLM-generated markdown files. Summaries, entity pages, concept pages, comparisons, an overview, a synthesis. The LLM owns this layer entirely. It creates pages, updates them when new sources arrive, maintains cross-references, and keeps everything consistent. You read it; the LLM writes it.
+
+**The schema** — a document (e.g. CLAUDE.md for Claude Code or AGENTS.md for Codex) that tells the LLM how the wiki is structured, what the conventions are, and what workflows to follow when ingesting sources, answering questions, or maintaining the wiki. This is the key configuration file — it's what makes the LLM a disciplined wiki maintainer rather than a generic chatbot. You and the LLM co-evolve this over time as you figure out what works for your domain.
+
+## Operations
+
+**Ingest.** You drop a new source into the raw collection and tell the LLM to process it. An example flow: the LLM reads the source, discusses key takeaways with you, writes a summary page in the wiki, updates the index, updates relevant entity and concept pages across the wiki, and appends an entry to the log. A single source might touch 10-15 wiki pages. Personally I prefer to ingest sources one at a time and stay involved — I read the summaries, check the updates, and guide the LLM on what to emphasize. But you could also batch-ingest many sources at once with less supervision. It's up to you to develop the workflow that fits your style and document it in the schema for future sessions.
+
+    [4] **Query.** You ask questions against the wiki. The LLM searches for relevant pages, reads them, and synthesizes an answer with citations. Answers can take different forms depending on the question — a markdown page, a comparison table, a slide deck (Marp), a chart (matplotlib), a canvas. The important insight: **good answers can be filed back into the wiki as new pages.** A comparison you asked for, an analysis, a connection you discovered — these are valuable and shouldn't disappear into chat history. This way your explorations compound in the knowledge base just like ingested sources do.
+
+**Lint.** Periodically, ask the LLM to health-check the wiki. Look for: contradictions between pages, stale claims that newer sources have superseded, orphan pages with no inbound links, important concepts mentioned but lacking their own page, missing cross-references, data gaps that could be filled with a web search. The LLM is good at suggesting new questions to investigate and new sources to look for. This keeps the wiki healthy as it grows.
+
+## Indexing and logging
+
+Two special files help the LLM (and you) navigate the wiki as it grows. They serve different purposes:
+
+**index.md** is content-oriented. It's a catalog of everything in the wiki — each page listed with a link, a one-line summary, and optionally metadata like date or source count. Organized by category (entities, concepts, sources, etc.). The LLM updates it on every ingest. When answering a query, the LLM reads the index first to find relevant pages, then drills into them. This works surprisingly well at moderate scale (\~100 sources, \~hundreds of pages) and avoids the need for embedding-based RAG infrastructure.
+
+    [5] **log.md** is chronological. It's an append-only record of what happened and when — ingests, queries, lint passes. A useful tip: if each entry starts with a consistent prefix (e.g. `## [2026-04-02] ingest | Article Title`), the log becomes parseable with simple unix tools — `grep "^## \[" log.md | tail -5` gives you the last 5 entries. The log gives you a timeline of the wiki's evolution and helps the LLM understand what's been done recently.
+
+## Optional: CLI tools
+
+At some point you may want to build small tools that help the LLM operate on the wiki more efficiently. A search engine over the wiki pages is the most obvious one — at small scale the index file is enough, but as the wiki grows you want proper search. [qmd](https://github.com/tobi/qmd) is a good option: it's a local search engine for markdown files with hybrid BM25/vector search and LLM re-ranking, all on-device. It has both a CLI (so the LLM can shell out to it) and an MCP server (so the LLM can use it as a native tool). You could also build something simpler yourself — the LLM can help you vibe-code a naive search script as the need arises.
+
+## Tips and tricks
+
+    [6] ## Tips and tricks
+
+- **Obsidian Web Clipper** is a browser extension that converts web articles to markdown. Very useful for quickly getting sources into your raw collection.
+- **Download images locally.** In Obsidian Settings → Files and links, set "Attachment folder path" to a fixed directory (e.g. `raw/assets/`). Then in Settings → Hotkeys, search for "Download" to find "Download attachments for current file" and bind it to a hotkey (e.g. Ctrl+Shift+D). After clipping an article, hit the hotkey and all images get downloaded to local disk. This is optional but useful — it lets the LLM view and reference images directly instead of relying on URLs that may break. Note that LLMs can't natively read markdown with inline images in one pass — the workaround is to have the LLM read the text first, then view some or all of the referenced images separately to gain additional context. It's a bit clunky but works well enough.
+- **Obsidian's graph view** is the best way to see the shape of your wiki — what's connected to what, which pages are hubs, which are orphans.
+- **Marp** is a markdown-based slide deck format. Obsidian has a plugin for it. Useful for generating presentations directly from wiki content.
+- **Dataview** is an Obsidian plugin that runs queries over page frontmatter. If your LLM adds YAML frontmatter to wiki pages (tags, dates, source counts), Dataview can generate dynamic tables and lists.
+- The wiki is just a git repo of markdown files. You get version history, branching, and collaboration for free.
+
+## Why this works
+
+The tedious part of maintaining a knowledge base is not the reading or the thinking — it's the bookkeeping. Updating cross-references, keeping summaries current, noting when new data contradicts old claims, maintaining consistency across dozens of pages. Humans abandon wikis because the maintenance burden grows faster than the value. LLMs don't get bored, don't forget to update a cross-reference, and can touch 15 files in one pass. The wiki stays maintained because the cost of maintenance is near zero.
+
+    [7] The tedious part of maintaining a knowledge base is not the reading or the thinking — it's the bookkeeping. Updating cross-references, keeping summaries current, noting when new data contradicts old claims, maintaining consistency across dozens of pages. Humans abandon wikis because the maintenance burden grows faster than the value. LLMs don't get bored, don't forget to update a cross-reference, and can touch 15 files in one pass. The wiki stays maintained because the cost of maintenance is near zero.
+
+The human's job is to curate sources, direct the analysis, ask good questions, and think about what it all means. The LLM's job is everything else.
+
+The idea is related in spirit to Vannevar Bush's Memex (1945) — a personal, curated knowledge store with associative trails between documents. Bush's vision was closer to this than to what the web became: private, actively curated, with the connections between documents as valuable as the documents themselves. The part he couldn't solve was who does the maintenance. The LLM handles that.
+
+## Note
+
+This document is intentionally abstract. It describes the idea, not a specific implementation. The exact directory structure, the schema conventions, the page formats, the tooling — all of that will depend on your domain, your preferences, and your LLM of choice. Everything mentioned above is optional and modular — pick what's useful, ignore what isn't. For example: your sources might be text-only, so you don't need image handling at all. Your wiki might be small enough that the index file is all you need, no search engine required. You might not care about slide decks and just want markdown pages. You might want a completely different set of output formats. The right way to use this is to share it with your LLM agent and work together to instantiate a version that fits your needs. The document's only job is to communicate the pattern. Your LLM can figure out the rest.
+
+Doc: SRS_HCM_25032026_SAWACO_TKLIENKET_WEB_v1.docx (KB: 21836bc1-170c-45c1-aa09-26ff71ce70f5, User: 2de5c22b-c9bf-4583-9adf-f5243f491253)
+  -> Extracted 0 chunks
+Doc: overview.md (KB: 21836bc1-170c-45c1-aa09-26ff71ce70f5, User: 2de5c22b-c9bf-4583-9adf-f5243f491253)
+  -> Extracted 0 chunks
+Doc: log.md (KB: 21836bc1-170c-45c1-aa09-26ff71ce70f5, User: 2de5c22b-c9bf-4583-9adf-f5243f491253)
+  -> Extracted 0 chunks
